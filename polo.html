@@ -120,15 +120,15 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .prem .badge{background:linear-gradient(135deg,#ffcf4a,#f5a300);color:#3a2400;font-weight:800;font-size:13px;letter-spacing:.06em;padding:5px 12px;border-radius:999px}
 .prem .sub{width:100%;color:var(--mut);font-size:15px;margin:0}
 .pg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.pc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--or);border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 8px 22px rgba(242,106,27,.14);transition:transform .15s}
+.pc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--or);border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 8px 22px rgba(242,106,27,.14);transition:transform .15s}
 .pc:hover{transform:translateY(-3px)}
 .pc svg{width:76px;height:76px;background:#fff1e7;border-radius:18px;padding:10px}
-.pc b{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;font-size:18px;line-height:1.15}
+.pc b{font-family:Archivo,system-ui,sans-serif;font-stretch:100%;font-weight:800;font-size:clamp(15px,1.45vw,18px);line-height:1.15;max-width:100%;hyphens:auto;overflow-wrap:break-word}
 .pc small{font-size:13px;color:var(--mut)}
 .pc .st{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;color:#3a2400;background:#ffcf4a;border-radius:999px;padding:2px 8px}
 .it .pm{display:inline-block;font-size:11px;font-weight:800;color:#3a2400;background:#ffcf4a;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:3px}
 @media(max-width:900px){.pg{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.pg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.pc{flex:0 0 46%;scroll-snap-align:start}}
+@media(max-width:600px){.pg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.pc{flex:0 0 52%;scroll-snap-align:start;padding:14px}.pc svg{width:64px;height:64px}}
 </style>
 <section class="prem" id="prem" hidden><div class="in"><div class="hd"><h2>Graduação Premium</h2><span class="badge">LANÇAMENTOS 2027</span><p class="sub">Cursos da área da saúde no formato semipresencial, com aulas práticas no polo.</p></div><div class="pg" id="pg"></div></div></section>
 <div id="res" hidden>
