@@ -71,6 +71,10 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .sug button:hover{background:rgba(255,255,255,.26)}
 .feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(22px,3vw,34px)}
 .feat div{background:#fff;color:#1b1b1b;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.feat .fb{background:#fff;color:#1b1b1b;border:0;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px rgba(0,0,0,.12);text-align:left;cursor:pointer;min-height:64px;transition:transform .15s}
+.feat .fb:hover{transform:translateY(-2px)}
+.feat .fb[aria-pressed=true]{outline:3px solid #fff;box-shadow:0 0 0 6px rgba(255,255,255,.3)}
+.feat .fb small{color:#c4500c;font-weight:600}
 .feat svg{width:34px;height:34px;flex:none;color:#f26a1b;background:#fff1e7;border-radius:10px;padding:7px}
 .feat b{display:block;font-size:16px;line-height:1.2}
 .feat small{font-size:13px;color:#666}
@@ -217,11 +221,13 @@ const D={
   grad:{data:JSON.parse($('dgrad').textContent),kick:'Graduação Anhanguera',title:'Encontre sua Graduação',
     lead:n=>'São <b>'+n+'</b> cursos entre Bacharelado, Licenciatura e Tecnólogo. Digite o nome do curso ou o que você gosta de fazer.',
     ph:'Ex.: pedagogia, administração, gestão, TI…',sug:['Pedagogia','Administração','Psicopedagogia','Educação Física','Recursos Humanos','Análise e Desenvolvimento de Sistemas'],
-    feat:[['cap','Bacharelado','Formação ampla'],['book','Licenciatura','Para dar aulas'],['clock','Tecnólogo','Formação mais rápida'],['pin','Polo presencial','Colégio Arco-Íris']],
+    feat:[['cap','Bacharelado','Ver todos os cursos','Bacharelado'],['book','Licenciatura','Ver todos os cursos','Licenciatura'],['clock','Tecnólogo','Ver todos os cursos','Tecnólogo'],['pin','Polo presencial','Ver endereço','polo']],
     facet:c=>c.p?[c.t,'Premium']:[c.t],label:'Todos'}
 };
 const TDESC={Bacharelado:'O bacharelado é a graduação de formação ampla e aprofundada na área, que habilita para atuar como profissional de nível superior e seguir para especializações e concursos.',Licenciatura:'A licenciatura é a graduação que forma professores, habilitando para dar aulas na Educação Básica na área do curso.',Tecnólogo:'O curso superior de tecnologia (CST) é uma graduação de formação mais rápida e focada no mercado de trabalho, com diploma de nível superior.'};
-for(const k in D)D[k].data.forEach((c,i)=>{c.i=i;c._n=W(c.n);c._g=c.g?W(c.g.map(g=>g[0]).join(' | ')):(c.gr?W(c.gr.flatMap(x=>x[1].map(d=>d[0])).join(' | ')+' '+(c.s||'')):' ');c._d=c.d?W(c.d):' '+nz(c.t)+' '});
+const DUP=new Set();{const seen={};D.grad.data.forEach(c=>{if(seen[c.n])DUP.add(c.n);seen[c.n]=1})}
+const dn=c=>c.t&&DUP.has(c.n)?c.n+' ('+c.t+')':c.n;
+for(const k in D)D[k].data.forEach((c,i)=>{c.i=i;c._n=W(dn(c));c._g=c.g?W(c.g.map(g=>g[0]).join(' | ')):(c.gr?W(c.gr.flatMap(x=>x[1].map(d=>d[0])).join(' | ')+' '+(c.s||'')):' ');c._d=c.d?W(c.d):' '+nz(c.t)+' '});
 let mode='',area='',shown=PAGE,cur=null;
 
 function tokens(){return nz($('q').value).split(/[^a-z0-9]+/).filter(t=>t.length>1&&!STOP.has(t)).map(t=>t.length>6?t.slice(0,t.length-2):t)}
@@ -266,7 +272,7 @@ function render(){
     }
     const right=mode==='pos'?c.ch+'h':(c.sem?c.sem+' semestres':'');
     const tags=mode==='pos'?c.a.slice(0,2):[c.t];
-    return '<button class="it" data-i="'+c.i+'">'+(right?'<span class="hr">'+right+'</span>':'')+'<h3>'+hl(c.n,toks)+(c.p?'<span class="pm">PREMIUM</span>':'')+'</h3><div class="ar">'+tags.map(a=>'<span>'+esc(a)+'</span>').join('')+'</div>'+hit+'</button>';
+    return '<button class="it" data-i="'+c.i+'">'+(right?'<span class="hr">'+right+'</span>':'')+'<h3>'+hl(dn(c),toks)+(c.p?'<span class="pm">PREMIUM</span>':'')+'</h3><div class="ar">'+tags.map(a=>'<span>'+esc(a)+'</span>').join('')+'</div>'+hit+'</button>';
   }).join('')+(r.length>shown?'<button class="more" id="more">Mostrar mais ('+(r.length-shown)+' restantes)</button>':'');
 }
 function chips(){
@@ -282,7 +288,7 @@ function setMode(m,scroll){
   $('kick').textContent=M.kick;$('ttx').textContent=M.title;$('lead').innerHTML=M.lead(M.data.length);
   $('q').placeholder=M.ph;$('q').value='';
   $('sug').innerHTML='<b>Mais buscados:</b>'+M.sug.map(s=>'<button type="button">'+esc(s)+'</button>').join('');
-  $('feat').innerHTML=M.feat.map(f=>'<div>'+svg(f[0])+'<span><b>'+esc(f[1])+'</b><small>'+esc(f[2])+'</small></span></div>').join('');
+  $('feat').innerHTML=M.feat.map(f=>f[3]?'<button type="button" class="fb" data-f="'+esc(f[3])+'">'+svg(f[0])+'<span><b>'+esc(f[1])+'</b><small>'+esc(f[2])+' ›</small></span></button>':'<div>'+svg(f[0])+'<span><b>'+esc(f[1])+'</b><small>'+esc(f[2])+'</small></span></div>').join('');
   $('prem').hidden=m!=='grad';if(m==='grad'){const PI={Biomedicina:'micro',Fisioterapia:'body','Terapia Ocupacional':'puzzle',Fonoaudiologia:'ear','Nutrição':'apple'};$('pg').innerHTML=D.grad.data.filter(c=>c.p).map(c=>'<button class="pc" data-i="'+c.i+'"><span class="st">PREMIUM</span>'+(PSVG[c.n]||svg('cap'))+'<b>'+esc(c.n)+'</b><small>Bacharelado · Semipresencial'+(c.sem?' · '+c.sem+' semestres':'')+'</small></button>').join('')}
   $('srch').hidden=false;$('feat').hidden=false;$('res').hidden=false;$('intro').hidden=true;$('chw').hidden=m!=='pos';$('ch').value='';
   chips();render();
@@ -296,7 +302,7 @@ function msg(c){
 function open(m,i,push){
   const c=D[m]&&D[m].data[i];if(!c)return;if(mode!==m)setMode(m);cur=c;
   const label=m==='pos'?'Pós-Graduação EaD':'Graduação';
-  const interest='https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Tenho interesse na '+label+' em '+c.n+'. Pode me passar mais informações?');
+  const interest='https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Tenho interesse na '+label+' em '+dn(c)+'. Pode me passar mais informações?');
   let body,facts;
   if(m==='pos'){
     facts=[[c.ch+'h','Carga horária'],['4 meses','Conclusão mínima'],['EaD','100% online'],['MEC','Certificado']];
@@ -310,7 +316,7 @@ function open(m,i,push){
     facts=[[c.t,'Tipo de graduação'],['Superior','Nível'],['MEC','Diploma reconhecido'],['Embu-Guaçu','Polo']];
     body='<h3>Sobre o curso</h3><div class="ds"><p>'+esc(TDESC[c.t])+'</p><p>Modalidade, duração, valores e formas de ingresso (vestibular, ENEM, segunda graduação ou transferência): fale com a equipe do polo pelo WhatsApp que enviamos todas as informações de '+esc(c.n)+'.</p></div><p class="note">Polo dentro do Colégio Arco-Íris · Rua Boa Vista, 841 – Centro (em frente ao correio).</p>';
   }
-  $('pn').innerHTML='<div class="ph"><button class="x" id="x" aria-label="Fechar">×</button><h2 id="pt">'+esc(c.n)+'</h2><div class="ar">'+esc(label)+' · '+esc(m==='pos'?c.a.join(' · '):c.t)+'</div></div>'+
+  $('pn').innerHTML='<div class="ph"><button class="x" id="x" aria-label="Fechar">×</button><h2 id="pt">'+esc(dn(c))+'</h2><div class="ar">'+esc(label)+' · '+esc(m==='pos'?c.a.join(' · '):c.t)+'</div></div>'+
   '<div class="fc">'+facts.map(f=>'<div><b'+(String(f[0]).length>11?' class="l"':'')+'>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('')+'</div>'+
   '<div class="pb"><div class="act"><a class="btn b1" href="'+interest+'" target="_blank" rel="noopener">Quero me matricular pelo WhatsApp</a></div>'+body+'</div>';
   $('pn').classList.add('on');$('ov').classList.add('on');$('pn').scrollTop=0;
@@ -333,9 +339,19 @@ $('f').addEventListener('submit',e=>{e.preventDefault();$('q').blur()});
 $('clr').addEventListener('click',()=>{$('q').value='';shown=PAGE;render();$('q').focus()});
 $('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('q').value=b.textContent;shown=PAGE;render();document.querySelector('.bar').scrollIntoView({behavior:'smooth'})});
 $('ch').addEventListener('change',()=>{shown=PAGE;render()});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));shown=PAGE;render()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;area=b.dataset.a;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.feat .fb').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===area));shown=PAGE;render()});
 $('list').addEventListener('click',e=>{if(e.target.id==='more'){shown+=PAGE;render();return}const it=e.target.closest('.it');if(it)open(mode,+it.dataset.i)});
 $('pg').addEventListener('click',e=>{const b=e.target.closest('.pc');if(b)open('grad',+b.dataset.i)});
+$('feat').addEventListener('click',e=>{const b=e.target.closest('.fb');if(!b)return;const f=b.dataset.f;
+  if(f==='polo'){openPolo();return}
+  area=f;shown=PAGE;$('q').value='';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===f));document.querySelectorAll('.feat .fb').forEach(x=>x.setAttribute('aria-pressed',x===b));render();document.querySelector('.bar').scrollIntoView({behavior:'smooth'})});
+function openPolo(){cur={};
+  const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Rua Boa Vista, 841 - Centro, Embu-Guaçu - SP');
+  const wa='https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Quero agendar uma visita ao Polo Anhanguera Embu-Guaçu.');
+  $('pn').innerHTML='<div class="ph"><button class="x" id="x" aria-label="Fechar">×</button><h2 id="pt">Polo presencial</h2><div class="ar">Anhanguera Embu-Guaçu · dentro do Colégio Arco-Íris</div></div>'+
+  '<div class="pb"><h3>Endereço</h3><div class="ds"><p><b>Rua Boa Vista, 841 – Centro</b><br>Embu-Guaçu – SP<br>Em frente ao correio, dentro do Colégio Arco-Íris.</p><p>É aqui que acontecem os encontros e as aulas práticas dos cursos semipresenciais e EaD+, além do atendimento para matrícula, provas e documentos.</p></div>'+
+  '<div class="act"><a class="btn b1" href="'+wa+'" target="_blank" rel="noopener">Agendar visita pelo WhatsApp</a><a class="btn b4" href="'+maps+'" target="_blank" rel="noopener">Abrir no Google Maps</a></div><p class="note">WhatsApp do polo: (11) 94157-2456</p></div>';
+  $('pn').classList.add('on');$('ov').classList.add('on');$('pn').scrollTop=0;$('x').focus()}
 $('ov').addEventListener('click',close);
 $('pn').addEventListener('click',e=>{if(e.target.id==='x')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
