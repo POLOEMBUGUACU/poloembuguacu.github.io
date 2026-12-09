@@ -169,6 +169,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600;cursor:pointer;text-decoration:none;font-size:15px}
 .b1{background:var(--wa);color:#fff}
+.shr{display:flex;gap:8px;width:100%}.shr .btn{flex:1 1 0;font-size:14px;padding:0 10px}.b5{background:#fff;color:var(--ord);border:1.5px solid var(--ord)}
 .b4{background:var(--soft);color:var(--ord);border:1px solid var(--ord);margin-top:6px}
 .pb details{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 14px}
 .pb summary{cursor:pointer;font-weight:600;min-height:46px;display:flex;align-items:center;gap:8px}
@@ -181,7 +182,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .gr td:last-child{text-align:right;white-space:nowrap;color:var(--mut);padding-left:12px}
 .gr tr.tot td{font-weight:600;color:var(--ink);border-bottom:0}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
-@media(max-width:600px){.fc{grid-template-columns:repeat(2,minmax(0,1fr))}.act .btn{flex:1 1 100%}}
+@media(max-width:600px){.fc{grid-template-columns:repeat(2,minmax(0,1fr))}.act .btn{flex:1 1 100%}.shr .btn{flex:1 1 0}}
 .fab{position:fixed;right:max(16px,3vw);bottom:18px;z-index:10;background:var(--wa);color:#fff;border-radius:999px;padding:0 20px;min-height:52px;display:flex;align-items:center;gap:8px;font-weight:600;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .fab svg{width:22px;height:22px}
 .bwa{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding-top:10px;padding-bottom:10px;text-align:left}.bwa svg{width:26px;height:26px;flex:none}.bwt{font-weight:700;line-height:1.2;white-space:nowrap}.bwa{overflow:hidden}
@@ -198,6 +199,48 @@ footer b{color:var(--ink)}
 <script>
 {
 const WA='5511941572456',PAGE=30;
+let CUR3=null;
+const ICS='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',ICT='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
+function fichaTxt(m,c,i){
+  const L=[];const url='https://poloembuguacu.github.io/polo.html#'+(m==='pos'?'curso-':'grad-')+i;
+  L.push('*'+dn(c)+'*');
+  if(m==='pos'){L.push('Pós-Graduação EaD · '+c.a.join(' · '));L.push('');L.push('📚 Carga horária: '+c.ch+'h');L.push('⏱️ Conclusão mínima: 4 meses');L.push('💻 100% online (EaD)');L.push('🎓 Certificado reconhecido pelo MEC');L.push('');L.push('*Grade curricular*');c.g.forEach(g=>L.push('• '+g[0]+(g[1]?' – '+g[1]+'h':'')));}
+  else{L.push('Graduação · '+c.t);L.push('');L.push('⏱️ Duração: '+c.sem+' semestres');L.push('📚 Carga horária: '+c.ch+'h');L.push('💻 Modalidade: '+c.m);L.push('');L.push(c.s);c.gr.forEach(([n,l])=>{L.push('');L.push('*'+n+'º semestre*');l.forEach(d=>L.push('• '+d[0]+' – '+d[1]+'h'))});(c.ex||[]).forEach(d=>L.push('• '+d[0]+' – '+d[1]+'h'));}
+  L.push('');L.push('Polo Anhanguera Embu-Guaçu – Colégio Arco-Íris');L.push('WhatsApp: (11) 94157-2456');L.push('Veja mais: '+url);
+  return L.join('\n');
+}
+function shareTxt(){const [m,c,i]=CUR3;location.href='https://wa.me/?text='+encodeURIComponent(fichaTxt(m,c,i));}
+async function shareImg(btn){
+  const [m,c,i]=CUR3;const old=btn.innerHTML;btn.innerHTML='Gerando ficha…';
+  try{
+  await document.fonts.ready;
+  const W=1080,P=64,HF='800 ',HFam='Archivo, system-ui, sans-serif',BFam=getComputedStyle(document.body).fontFamily;
+  const cv=document.createElement('canvas'),x=cv.getContext('2d');
+  const wrap=(t,f,mw)=>{x.font=f;const w=String(t).split(' ');const out=[];let ln='';for(const p of w){const tt=ln?ln+' '+p:p;if(x.measureText(tt).width>mw&&ln){out.push(ln);ln=p}else ln=tt}if(ln)out.push(ln);return out};
+  // build draw list
+  const ops=[];let y=0;const add=(h,fn)=>{const yy=y;ops.push(()=>fn(yy));y+=h};
+  const label=m==='pos'?'Pós-Graduação EaD':'Graduação · '+c.t;
+  const nameL=wrap(dn(c),HF+'64px '+HFam,W-2*P);
+  const hh=P+nameL.length*72+20+44+P;
+  add(hh,yy=>{x.fillStyle='#f26a1b';x.fillRect(0,yy,W,hh);x.fillStyle='#fff';x.font='600 26px '+BFam;x.fillText('POLO ANHANGUERA EMBU-GUAÇU',P,yy+P-16);x.font=HF+'64px '+HFam;nameL.forEach((l,k)=>x.fillText(l,P,yy+P+62+k*72));x.font='500 30px '+BFam;x.fillText(label,P,yy+P+56+nameL.length*72+18)});
+  const facts=m==='pos'?[[c.ch+'h','Carga horária'],['4 meses','Conclusão mínima'],['100% EaD','Online'],['MEC','Certificado']]:[[c.sem+' semestres','Duração'],[c.ch+'h','Carga horária'],[c.m,'Modalidade'],[c.t,'Tipo']];
+  add(190,yy=>{const cw=(W-2*P-30)/2;facts.forEach((f,k)=>{const cx=P+(k%2)*(cw+30),cy=yy+30+Math.floor(k/2)*80;x.fillStyle='#fff3ea';x.beginPath();x.roundRect(cx,cy,cw,68,14);x.fill();x.fillStyle='#1b1b1b';x.font=HF+'32px '+HFam;x.fillText(f[0],cx+20,cy+44);x.fillStyle='#5f5f5f';x.font='400 22px '+BFam;const tw=x.measureText(f[1]).width;x.fillText(f[1],cx+cw-20-tw,cy+42)})});
+  const sec=t=>add(70,yy=>{x.fillStyle='#c4500c';x.font=HF+'34px '+HFam;x.fillText(t,P,yy+50)});
+  const row=(t,h)=>{const ls=wrap(t,'400 27px '+BFam,W-2*P-150);const rh=ls.length*36+18;add(rh,yy=>{x.fillStyle='#1b1b1b';x.font='400 27px '+BFam;ls.forEach((l,k)=>x.fillText(l,P,yy+32+k*36));if(h){x.font='700 27px '+BFam;const s=h+'h',tw=x.measureText(s).width;x.fillText(s,W-P-tw,yy+32)}x.strokeStyle='#eeeeee';x.lineWidth=2;x.beginPath();x.moveTo(P,yy+rh-2);x.lineTo(W-P,yy+rh-2);x.stroke()})};
+  if(m==='pos'){sec('Grade curricular');c.g.forEach(g=>row(g[0],g[1]));row('Total',c.ch)}
+  else{const sl=wrap(c.s,'400 27px '+BFam,W-2*P);add(sl.length*38+20,yy=>{x.fillStyle='#333';x.font='400 27px '+BFam;sl.forEach((l,k)=>x.fillText(l,P,yy+30+k*38))});
+    c.gr.forEach(([n,l])=>{sec(n+'º semestre');l.forEach(d=>row(d[0],d[1]))});if((c.ex||[]).length){sec('Outras atividades');c.ex.forEach(d=>row(d[0],d[1]))}}
+  add(40,()=>{});
+  add(170,yy=>{x.fillStyle='#1f9d55';x.fillRect(0,yy,W,170);x.fillStyle='#fff';x.font=HF+'36px '+HFam;x.fillText('Fale com o polo: (11) 94157-2456',P,yy+66);x.font='400 24px '+BFam;x.fillText('Colégio Arco-Íris · Rua Boa Vista, 841 – Centro – Embu-Guaçu',P,yy+108);x.fillText('poloembuguacu.github.io/polo.html',P,yy+142)});
+  cv.width=W;cv.height=y;x.fillStyle='#fff';x.fillRect(0,0,W,y);ops.forEach(f=>f());
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const fn=('Ficha - '+dn(c)).replace(/[\\/:*?"<>|]/g,'')+'.png';
+  const file=new File([blob],fn,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:dn(c)})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  }finally{btn.innerHTML=old}
+}
+
 function fitWa(){const a=document.querySelector('#pn .bwa');if(!a)return;const t=a.querySelector('.bwt'),i=a.querySelector('svg'),cs=getComputedStyle(a);t.style.fontSize='';const av=a.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-i.getBoundingClientRect().width/(parseFloat(getComputedStyle(document.body).zoom)||1)-parseFloat(cs.columnGap||12)-2;let f=parseFloat(getComputedStyle(t).fontSize),k=0;while(t.scrollWidth>av&&k++<30){f*=.95;t.style.fontSize=f+'px'}}
 addEventListener('resize',fitWa);
 const waForm=(intro,curso)=>'https://wa.me/'+WA+'?text='+encodeURIComponent(intro+'\n\nSeguem meus dados:\n\nNome completo: \nCPF: \nE-mail: \nCurso desejado: '+(curso||'')+'\nData de conclusão do Ensino Médio: \nData de nascimento: ');
@@ -323,8 +366,8 @@ function open(m,i,push){
   }
   $('pn').innerHTML='<div class="ph"><button class="x" id="x" aria-label="Fechar">×</button><h2 id="pt">'+esc(dn(c))+'</h2><div class="ar">'+esc(label)+' · '+esc(m==='pos'?c.a.join(' · '):c.t)+'</div></div>'+
   '<div class="fc">'+facts.map(f=>'<div><b'+(String(f[0]).length>11?' class="l"':'')+'>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('')+'</div>'+
-  '<div class="pb"><div class="act"><a class="btn b1 bwa" href="'+interest+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg><span class="bwt">Informações pelo WhatsApp</span></a></div>'+body+'</div>';
-  $('pn').classList.add('on');requestAnimationFrame(fitWa);$('ov').classList.add('on');$('pn').scrollTop=0;
+  '<div class="pb"><div class="act"><a class="btn b1 bwa" href="'+interest+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg><span class="bwt">Informações pelo WhatsApp</span></a>'+((m==='pos'||c.gr)?'<div class="shr"><button type="button" class="btn b5" id="shi">'+ICS+'Enviar imagem</button><button type="button" class="btn b5" id="sht">'+ICT+'Enviar texto</button></div>':'')+'</div>'+body+'</div>';
+  CUR3=[m,c,i];if($('shi')){$('shi').onclick=e=>shareImg(e.currentTarget);$('sht').onclick=shareTxt}$('pn').classList.add('on');requestAnimationFrame(fitWa);$('ov').classList.add('on');$('pn').scrollTop=0;
   const h=(m==='pos'?'curso-':'grad-')+i;
   if(push!==false&&location.hash!=='#'+h)location.hash=h;
   $('x').focus();
