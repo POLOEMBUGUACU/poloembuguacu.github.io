@@ -184,7 +184,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 @media(max-width:600px){.fc{grid-template-columns:repeat(2,minmax(0,1fr))}.act .btn{flex:1 1 100%}}
 .fab{position:fixed;right:max(16px,3vw);bottom:18px;z-index:10;background:var(--wa);color:#fff;border-radius:999px;padding:0 20px;min-height:52px;display:flex;align-items:center;gap:8px;font-weight:600;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .fab svg{width:22px;height:22px}
-.bwa{display:inline-flex;align-items:center;justify-content:center;gap:8px}.bwa svg{width:20px;height:20px;flex:none}
+.bwa{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding-top:10px;padding-bottom:10px;text-align:left}.bwa svg{width:26px;height:26px;flex:none}.bwt{font-weight:700;line-height:1.2;white-space:nowrap}.bwa{overflow:hidden}
 footer{max-width:1100px;margin:0 auto;padding:22px max(5vw,16px) 100px;font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
 footer b{color:var(--ink)}
 </style>
@@ -198,6 +198,8 @@ footer b{color:var(--ink)}
 <script>
 {
 const WA='5511941572456',PAGE=30;
+function fitWa(){const a=document.querySelector('#pn .bwa');if(!a)return;const t=a.querySelector('.bwt'),i=a.querySelector('svg'),cs=getComputedStyle(a);t.style.fontSize='';const av=a.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-i.getBoundingClientRect().width/(parseFloat(getComputedStyle(document.body).zoom)||1)-parseFloat(cs.columnGap||12)-2;let f=parseFloat(getComputedStyle(t).fontSize),k=0;while(t.scrollWidth>av&&k++<30){f*=.95;t.style.fontSize=f+'px'}}
+addEventListener('resize',fitWa);
 const waForm=(intro,curso)=>'https://wa.me/'+WA+'?text='+encodeURIComponent(intro+'\n\nSeguem meus dados:\n\nNome completo: \nCPF: \nE-mail: \nCurso desejado: '+(curso||'')+'\nData de conclusão do Ensino Médio: \nData de nascimento: ');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -321,8 +323,8 @@ function open(m,i,push){
   }
   $('pn').innerHTML='<div class="ph"><button class="x" id="x" aria-label="Fechar">×</button><h2 id="pt">'+esc(dn(c))+'</h2><div class="ar">'+esc(label)+' · '+esc(m==='pos'?c.a.join(' · '):c.t)+'</div></div>'+
   '<div class="fc">'+facts.map(f=>'<div><b'+(String(f[0]).length>11?' class="l"':'')+'>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('')+'</div>'+
-  '<div class="pb"><div class="act"><a class="btn b1 bwa" href="'+interest+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg>Quero mais informações pelo WhatsApp</a></div>'+body+'</div>';
-  $('pn').classList.add('on');$('ov').classList.add('on');$('pn').scrollTop=0;
+  '<div class="pb"><div class="act"><a class="btn b1 bwa" href="'+interest+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg><span class="bwt">Informações pelo WhatsApp</span></a></div>'+body+'</div>';
+  $('pn').classList.add('on');requestAnimationFrame(fitWa);$('ov').classList.add('on');$('pn').scrollTop=0;
   const h=(m==='pos'?'curso-':'grad-')+i;
   if(push!==false&&location.hash!=='#'+h)location.hash=h;
   $('x').focus();
