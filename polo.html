@@ -177,7 +177,8 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600;cursor:pointer;text-decoration:none;font-size:15px}
 .b1{background:var(--wa);color:#fff}
-.shr{display:flex;gap:8px;width:100%}.shr .btn{flex:1 1 0;font-size:14px;padding:0 10px}.b5{background:#fff;color:var(--ord);border:1.5px solid var(--ord)}
+.shl{width:100%;font-size:13px;font-weight:700;color:#777;margin:6px 0 -2px;text-transform:uppercase;letter-spacing:.05em}.shr{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.shr .btn{font-size:14px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#1f2a44;color:#fff;font-weight:600;font-size:15px;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.25s;z-index:9999;max-width:min(92vw,460px);text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}.b5{background:#fff;color:var(--ord);border:1.5px solid var(--ord)}
 .b4{background:var(--soft);color:var(--ord);border:1px solid var(--ord);margin-top:6px}
 .pb details{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 14px}
 .pb summary{cursor:pointer;font-weight:600;min-height:46px;display:flex;align-items:center;gap:8px}
@@ -208,6 +209,7 @@ footer b{color:var(--ink)}
 {
 const WA='5511941572456',PAGE=30;
 let CUR3=null;
+const ICC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',ICL='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
 const ICS='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',ICT='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
 function fichaTxt(m,c,i){
   const L=[];const url='https://poloembuguacu.github.io/polo.html#'+(m==='pos'?'curso-':'grad-')+i;
@@ -217,9 +219,12 @@ function fichaTxt(m,c,i){
   L.push('');L.push('Polo Anhanguera Embu-Guaçu – Colégio Arco-Íris');L.push('WhatsApp: (11) 94157-2456');L.push('Veja mais: '+url);
   return L.join('\n');
 }
-function shareTxt(){const [m,c,i]=CUR3;location.href='https://wa.me/?text='+encodeURIComponent(fichaTxt(m,c,i));}
-async function shareImg(btn){
-  const [m,c,i]=CUR3;const old=btn.innerHTML;btn.innerHTML='Gerando ficha…';
+function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),3800)}
+async function copyTxt(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast(msg)}
+function cursoUrl(){const [m,c,i]=CUR3;return 'https://poloembuguacu.github.io/polo.html#'+(m==='pos'?'curso-':'grad-')+i}
+async function shareImg(btn,act){
+  const [m,c,i]=CUR3;const old=btn.innerHTML;btn.innerHTML='Gerando…';
+  let res,clip=null;if(act==='copy'&&navigator.clipboard&&window.ClipboardItem){const p=new Promise(a=>res=a);try{clip=navigator.clipboard.write([new ClipboardItem({'image/png':p})])}catch(e){clip=null}}
   try{
   await document.fonts.ready;
   const W=1080,P=64,HF='800 ',HFam='Archivo, system-ui, sans-serif',BFam=getComputedStyle(document.body).fontFamily;
@@ -244,8 +249,10 @@ async function shareImg(btn){
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   const fn=('Ficha - '+dn(c)).replace(/[\\/:*?"<>|]/g,'')+'.png';
   const file=new File([blob],fn,{type:'image/png'});
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
+  if(act==='copy'){if(clip){res(blob);try{await clip;toast('✓ Imagem copiada! Agora é só colar na conversa (Ctrl+V ou "Colar").');return}catch(e){}}dl();toast('Este navegador não deixou copiar a imagem, então ela foi baixada. Anexe o arquivo na conversa.');return}
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:dn(c)})}catch(e){}}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  else dl();
   }finally{btn.innerHTML=old}
 }
 
@@ -369,8 +376,8 @@ function open(m,i,push){
   }
   $('pn').innerHTML='<div class="ph"><button class="x" id="x" aria-label="Fechar">×</button><button class="bk" id="bk" type="button">← Voltar aos cursos</button><h2 id="pt">'+esc(dn(c))+'</h2><div class="ar">'+esc(label)+' · '+esc(m==='pos'?c.a.join(' · '):c.t)+'</div></div>'+
   '<div class="fc">'+facts.map(f=>'<div><b'+(String(f[0]).length>11?' class="l"':'')+'>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('')+'</div>'+
-  '<div class="pb"><div class="act"><a class="btn b1 bwa" href="'+interest+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg><span class="bwt">Informações pelo WhatsApp</span></a>'+((m==='pos'||c.gr)?'<div class="shr"><button type="button" class="btn b5" id="shi">'+ICS+'Enviar imagem</button><button type="button" class="btn b5" id="sht">'+ICT+'Enviar texto</button></div>':'')+'</div>'+body+'</div>';
-  $('bk').onclick=close;CUR3=[m,c,i];if($('shi')){$('shi').onclick=e=>shareImg(e.currentTarget);$('sht').onclick=shareTxt}$('pn').classList.add('on');requestAnimationFrame(fitWa);$('ov').classList.add('on');$('pn').scrollTop=0;
+  '<div class="pb"><div class="act"><a class="btn b1 bwa" href="'+interest+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg><span class="bwt">Informações pelo WhatsApp</span></a>'+((m==='pos'||c.gr)?'<div class="shl">Enviar este curso para o aluno</div><div class="shr"><button type="button" class="btn b5" id="sci">'+ICS+'Copiar imagem</button><button type="button" class="btn b5" id="sct">'+ICC+'Copiar texto</button><button type="button" class="btn b5" id="scl">'+ICL+'Copiar link</button><button type="button" class="btn b5" id="shi">'+ICT+'Compartilhar</button></div>':'')+'</div>'+body+'</div>';
+  $('bk').onclick=close;CUR3=[m,c,i];if($('shi')){$('shi').onclick=e=>shareImg(e.currentTarget,'share');$('sci').onclick=e=>shareImg(e.currentTarget,'copy');$('sct').onclick=()=>copyTxt(fichaTxt(...CUR3).replace(/\*/g,''),'✓ Texto copiado! Agora é só colar na conversa.');$('scl').onclick=()=>copyTxt(cursoUrl(),'✓ Link do curso copiado!')}$('pn').classList.add('on');requestAnimationFrame(fitWa);$('ov').classList.add('on');$('pn').scrollTop=0;
   const h=(m==='pos'?'curso-':'grad-')+i;
   if(push!==false&&location.hash!=='#'+h)location.hash=h;
   $('x').focus();
