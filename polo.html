@@ -178,6 +178,17 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600;cursor:pointer;text-decoration:none;font-size:15px}
 .b1{background:var(--wa);color:#fff}
 .shl{width:100%;font-size:13px;font-weight:700;color:#777;margin:6px 0 -2px;text-transform:uppercase;letter-spacing:.05em}.shr{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.shr .btn{font-size:14px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#admlog{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,24,40,.55);backdrop-filter:blur(4px)}#admlog.on{display:flex}
+#admlog .alc{position:relative;width:min(380px,100%);background:#fff;border-radius:22px;padding:30px 26px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);border-top:6px solid #f26a1b;animation:alin .22s ease-out}
+@keyframes alin{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+#admlog .alc.shk{animation:alsh .38s}@keyframes alsh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#admlog .alx{position:absolute;top:10px;right:12px;border:0;background:none;font-size:26px;line-height:1;color:#999;cursor:pointer}
+#admlog .ali{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#f26a1b,#c4500c);box-shadow:0 8px 20px rgba(242,106,27,.35)}
+#admlog h3{margin:0 0 6px;font-size:22px;color:#1b1b1b}#admlog p{margin:0 0 18px;color:#666;font-size:14px}
+#admlog .alf{position:relative}#admlog input{width:100%;box-sizing:border-box;font-size:17px;padding:14px 48px 14px 16px;border:2px solid #f1d9c7;border-radius:14px;outline:none;background:#fffaf6}#admlog input:focus{border-color:#f26a1b;background:#fff}
+#admlog .ale{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;opacity:.6}
+#admlog .alerr{min-height:20px;margin:8px 0 4px;color:#d93025;font-size:13.5px;font-weight:600}
+#admlog .alb{width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800;color:#fff;background:#f26a1b;cursor:pointer}#admlog .alb:hover{background:#c4500c}#admlog .alb:disabled{opacity:.7}
 #admbar{position:sticky;top:0;z-index:999;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#1f2a44;color:#fff;padding:10px max(4vw,12px);font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}#admbar span{opacity:.9}#admbar button{border:0;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;background:#fff;color:#1f2a44}#admbar #admdl{background:#f5b300;color:#3a2400}#admbar #admdl:disabled{opacity:.45;cursor:default}
 .it .adm{float:right;margin:0 0 6px 10px;font-size:12px;font-weight:800;color:#fff;background:#d93025;border-radius:999px;padding:4px 10px;cursor:pointer;position:relative;z-index:2}.it .adm.rs{background:#1f9d55}.it .adm.rn{background:#1f2a44}.it.off{opacity:.55;background:repeating-linear-gradient(135deg,#fff 0 10px,#f4f4f4 10px 20px)}.it.off h3{text-decoration:line-through}
 .admlink{color:inherit;opacity:.55;font-size:12px}
@@ -212,9 +223,17 @@ footer b{color:var(--ink)}
 {
 const WA='5511941572456',PAGE=30;
 
-let ADMIN=false;const ADMH='0a3f74d95a15f9c84bd4f1107512ede972ee2f41ac75aaeef9c310fc67e7eb78',ADMCH={pos:new Set(),grad:new Set()};
-async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function admLogin(){const p=prompt('Senha de administrador:');if(!p)return;if(!crypto.subtle){alert('Abra o site pelo endereço https:// para usar o modo administrador.');return}if(await sha(p)!==ADMH){alert('Senha incorreta.');return}ADMIN=true;try{sessionStorage.setItem('adm','1')}catch(e){}admBar();if(mode){chips();render()}}
+let ADMIN=false;const ADMH='182e23cc316589401d25de3180ce72ff3a3bb484ea29bd7f91d0f56df5d832c2',ADMS='c031092dbd08ff5fc9562ff01aa58407',ADMI=150000,ADMCH={pos:new Set(),grad:new Set()};
+async function pbk(t){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(t),'PBKDF2',false,['deriveBits']);const s=new Uint8Array(ADMS.match(/../g).map(h=>parseInt(h,16)));const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:s,iterations:ADMI,hash:'SHA-256'},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function admLogin(){let m=$('admlog');if(!m){m=document.createElement('div');m.id='admlog';m.innerHTML='<form class="alc" autocomplete="off"><button type="button" class="alx" aria-label="Fechar">×</button><div class="ali"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Área do administrador</h3><p>Digite a senha para excluir ou renomear cursos.</p><div class="alf"><input type="password" id="admpw" placeholder="Senha" aria-label="Senha"><button type="button" class="ale" aria-label="Mostrar senha">👁</button></div><div class="alerr" id="admerr"></div><button type="submit" class="alb">Entrar</button></form>';document.body.appendChild(m);
+ const f=m.querySelector('form'),pw=$('admpw'),err=$('admerr');
+ m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.alx'))m.classList.remove('on')});
+ m.querySelector('.ale').onclick=()=>{pw.type=pw.type==='password'?'text':'password';pw.focus()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')m.classList.remove('on')});
+ f.onsubmit=async e=>{e.preventDefault();err.textContent='';const v=pw.value;if(!v){pw.focus();return}const bt=f.querySelector('.alb');bt.disabled=true;bt.textContent='Conferindo…';let ok=false;try{ok=(await pbk(v))===ADMH}catch(x){err.textContent='Abra o site pelo endereço https:// para entrar.'}bt.disabled=false;bt.textContent='Entrar';
+  if(ok){m.classList.remove('on');pw.value='';ADMIN=true;try{sessionStorage.setItem('adm','1')}catch(x){}admBar();if(mode){chips();render()}toast('🔓 Bem-vindo! Modo administrador ativado.')}
+  else if(!err.textContent){err.textContent='Senha incorreta. Tente de novo.';f.classList.remove('shk');void f.offsetWidth;f.classList.add('shk');pw.select()}}}
+ $('admerr').textContent='';m.classList.add('on');setTimeout(()=>$('admpw').focus(),60)}
 function admOut(){if(ADMCH.pos.size+ADMCH.grad.size&&!confirm('Você tem alterações que ainda não foram baixadas. Sair mesmo assim?'))return;ADMIN=false;try{sessionStorage.removeItem('adm')}catch(e){}location.reload()}
 function admBar(){let b=$('admbar');if(!ADMIN){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='admbar';document.body.prepend(b)}const n=ADMCH.pos.size+ADMCH.grad.size,h=D.pos.data.filter(c=>c.x).length+D.grad.data.filter(c=>c.x).length;b.innerHTML='<b>🔒 Modo administrador</b><span>'+h+' curso(s) oculto(s)'+(n?' · <b>'+n+' alteração(ões) não baixada(s)</b>':'')+'</span><button id="admdl"'+(n?'':' disabled')+'>⬇ Baixar polo.html atualizado</button><button id="admout">Sair</button>';$('admdl').onclick=admExport;$('admout').onclick=admOut}
 function admRename(m,i){const c=D[m].data[i];if(!c)return;const v=prompt('Novo nome do curso:',c.n);if(v===null)return;const n=v.trim().replace(/\s+/g,' ');if(!n||n===c.n)return;c.n=n;c._n=W(dn(c));ADMCH[m].add('r'+i);admBar();chips();render();toast('Nome alterado. Lembre de baixar o polo.html atualizado.')}
