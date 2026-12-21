@@ -542,9 +542,9 @@ function openPolo(){cur={};
   const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Rua Boa Vista, 841 - Centro, Embu-Guaçu - SP, 06900-195');
   const wa=waForm('Olá! Quero agendar uma visita ao Polo Anhanguera Embu-Guaçu.');
   $('pn').innerHTML='<div class="ph"><button class="x" id="x" aria-label="Fechar">×</button><button class="bk" id="bk" type="button">← Voltar aos cursos</button><h2 id="pt">Polo Presencial</h2><div class="ar">Anhanguera Embu-Guaçu · dentro do Colégio Arco-Íris</div></div>'+
-  '<div class="pb"><h3>Endereço</h3><div class="ds"><p><b>Rua Boa Vista, 841 – Centro</b><br>Embu-Guaçu – SP · CEP 06900-195<br>Em frente ao correio, dentro do Colégio Arco-Íris.</p><p>É aqui que acontecem os encontros e as aulas práticas dos cursos semipresenciais e EaD+, além do atendimento para matrícula, provas e documentos.</p></div>'+
+  '<div class="pb"><h3>Endereço</h3><div class="ds"><p><b>Rua Boa Vista, 841</b><br>Centro – Embu-Guaçu – SP<br>CEP 06900-195<br>Em frente ao correio, dentro do Colégio Arco-Íris Evolução.</p><p>É aqui que acontecem os encontros e as aulas práticas dos cursos semipresenciais e EaD+, além do atendimento para matrícula, provas e documentos.</p></div>'+
   '<div class="act"><a class="btn b1" href="'+wa+'" target="_blank" rel="noopener">Agendar visita pelo WhatsApp</a><a class="btn b4" href="'+maps+'" target="_blank" rel="noopener">Abrir no Google Maps</a></div><p class="note">WhatsApp do polo: <a href="'+wa+'" target="_blank" rel="noopener">(11) 94157-2456</a></p></div>';
-  $('pn').classList.add('on');$('ov').classList.add('on');$('pn').scrollTop=0;$('x').focus()}
+  $('bk').onclick=close;$('pn').classList.add('on');$('ov').classList.add('on');$('pn').scrollTop=0;$('x').focus()}
 $('ov').addEventListener('click',close);
 cloudLoad();trackVisit();
 $('qzbtn').onclick=qzOpen;
